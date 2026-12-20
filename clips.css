@@ -1,0 +1,20 @@
+#markerBar{position:fixed;right:max(15px,env(safe-area-inset-right));bottom:calc(15px + env(safe-area-inset-bottom));z-index:5;padding:4px;background:white;box-shadow:0 4px 22px #28224728;border:1px solid #deddea;border-radius:17px}
+#markerBar button{border:none;border-radius:13px;color:#43391d;background:#fff5ce;min-width:88px}
+#markerBar i{display:inline-block;background:#ffda52;width:8px;height:17px;transform:skew(-20deg);border-bottom:3px solid #77612c;margin-right:9px;vertical-align:middle}
+#markerBar #hlApply,#hlPen[aria-pressed=true]{background:#ffdf65}
+#markerBar #hlExit{background:white}
+main [data-clip]{background:#ffea91;color:inherit;border-radius:3px;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.marking section :is(p,li,.task,.equation,h3){cursor:crosshair}
+#clipBox{width:min(93vw,690px);border:1px solid #dddae9;border-radius:22px;background:#f7f7fc;color:inherit;padding:0 20px 24px;max-height:83dvh;overscroll-behavior:contain}
+#clipBox::backdrop{background:#19183477;backdrop-filter:blur(3px)}
+.clipTop{position:sticky;top:0;background:#f7f7fc;z-index:1;padding:14px 0}
+.clipTop input{flex:1;min-width:80px}
+.clipTop h2{margin:0}
+.clipTop .row+.row{margin-top:12px}
+#clipFeed section{padding:18px;margin:0 0 14px}
+.clipQuote{margin:15px 0;padding:5px 12px;border-left:4px solid #f6cf48;overflow:auto;line-height:2;background:#fffcf0;white-space:pre-wrap}
+#clipFeed button:not(.jump){font-size:14px;color:#716e80;background:none;border:none}
+@media(max-width:550px){header button,header .go{white-space:nowrap;font-size:12px;padding:3px}header{gap:0;justify-content:space-between}#clipBox{padding:0 12px 16px}}
+@media(max-width:370px){header{overflow-x:auto;justify-content:start}}
+
+#markerBar:not([hidden])~#notice,body:has(#markerBar:not([hidden])) #notice{bottom:calc(82px + env(safe-area-inset-bottom));pointer-events:none;width:max-content;max-width:88vw}
