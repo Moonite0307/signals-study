@@ -45,20 +45,21 @@ function home(d){
  main.innerHTML='<div class="cover hub">'+wave(focus?.d??1)+'<div class="over">'+(focus?'第 '+(focus.d+1)+' 天　/　'+(keep?'上次停在这里':'下一项任务'):'五天任务已完成')+'</div><h1>'+ (focus?.t||'回看模拟卷和错题')+'</h1><div>'+ (focus?.i!=null?'单元 '+heading(focus.i+1)+'　·　'+rank[units[focus.i][4]]+'　·　'+stageNames[phase(focus.i)]:'完成后回到学习台核对进度')+'</div><div class="row">'+action(focus,keep?'继续学习 →':focus?'开始任务 →':'查看模拟卷')+(e&&keep&&e.i!==last?action(e,'待补 · '+(e.i!=null?heading(e.i+1):'第 '+(e.d+1)+' 天'),''):'')+'</div></div>'+
  '<section class="stats"><div class="numbers">'+summaryMeter('讲义已读',count(all,readOK),78)+summaryMeter('已判随堂题',count(newIds,tried),156)+summaryMeter('两题都通过',count(all,passed),78)+'</div><details><summary>进度怎么算？</summary><p>读完可点「已读讲义」。两道随堂题都自评后也计入已读。两题均能独立做对才算通过，任意一道标错就回到待重做。翻页、查原图、选做加练都不会自动算作通过。</p><p>旧版已学完保留为已读。错题本还包含选做题，所以数量可能比待重做单元多。进度按你的自评统计，不能换算成考试分数。</p></details></section>'+
  '<div id="daily" class="days">'+ranges.map((r,j)=>'<button onclick="jumpDay('+j+')" class="'+(selectedDay===j?'picked':'')+'">第 '+(j+1)+' 天<small>'+count(entries(j),x=>x.done)+' / '+entries(j).length+'</small></button>').join('')+'</div>'+
- '<section class="daily"><div class="over">第 '+(selectedDay+1)+' 天　·　计划 8 小时　·　已完成 '+done+' / '+today.length+' 项</div><h2>'+names[selectedDay]+'</h2><p class="guide">按下列顺序学。每节先读讲解，再遮住例题做两道随堂题。遇到不会的题，标记重做后可继续往下学。</p>'+
+ '<section class="daily"><div class="over">第 '+(selectedDay+1)+' 天　·　计划 8 小时　·　已完成 '+done+' / '+today.length+' 项</div><h2>'+names[selectedDay]+'</h2><p class="guide">按下列顺序学。每节先读讲解和推导，试做变式，再独立完成两道随堂题。遇到不会的题，标记重做后可继续往下学。</p>'+
  routes[selectedDay].map(([m,a,b,t],k)=>{
  let group=today.filter(z=>z.k===k),x=group[0],active=(today.find(z=>!z.done)?.k===k||group.some(z=>z.i!=null&&z.i===last&&!z.done))
  if(typeof a==='number')return '<details class="block" '+(active?'open':'')+'><summary>'+m+' 分钟　'+t+' <small>'+count(group,z=>z.done)+' / '+group.length+'</small></summary>'+group.map(z=>action(z,'<small>'+heading(z.i+1)+'</small><span>'+z.t+'</span><small class="phase'+phase(z.i)+'">'+stageNames[phase(z.i)]+'</small>','indexRow')).join('')+'</details>'
  return '<div id="extra'+k+'" class="addon"><small>'+m+' 分钟　·　'+(x.done?'✓ 已完成':'待完成')+'</small><p>'+a+'</p><div class="row">'+(b===undefined?'<button onclick="go(\'err\')">查看错题</button>':'<button onclick="go('+(typeof b==='number'?b:"'"+b+"'")+')">'+(b==='exam'?'进入模拟卷':b==='err'?'重做错题':'打开电路专题')+'</button>')+(b==='exam'?'':'<button onclick="toggleCheck('+selectedDay+','+k+')">'+(x.done?'撤销完成':'完成这项任务')+'</button>')+'</div></div>'
  }).join('')+(done===today.length&&selectedDay<4?'<button class="go" onclick="jumpDay('+(selectedDay+1)+')">看下一天 →</button>':'')+'</section>'+
  '<section class="scoreBox"><div class="over">考前检验　/　120 分钟</div><h2>'+mockResult()+'</h2><p>用一套独立编写的综合题检查能否闭卷做出来。交卷后对照分步答案给分，按失分点回到对应单元。</p><button onclick="go(\'exam\')">进入模拟卷 →</button></section>'+
- '<details class="info"><summary>课件覆盖范围与备考建议</summary><p>八章 11 份课件，612 页都有原图和对应单元。讲义按知识点合并相邻页，部分证明和课堂习题仍需展开原图。试卷资料中没有本次 A 级期末的官方考纲或评分细则。</p><p>重点自查能否独立完成 2020–21 期中二第 5、7、8、9 题和第三大题涉及的频谱反演、分段画图、多支路卷积、读图和框图全响应。第 5–8 章再检查 ROC、逆变换、稳定性和状态方程。目录可按关键词定位。</p></details>'+
+ '<details class="info"><summary>课件覆盖范围与备考建议</summary><p>八章 11 份课件，612 页都有原图和对应单元。讲义按知识点合并相邻页，每节有推导、例题和变式自检。先用讲义独立学习，需要核对课件原貌时再展开原图。试卷资料中没有本次 A 级期末的官方考纲或评分细则。</p><p>重点自查能否独立完成 2020–21 期中二第 5、7、8、9 题和第三大题涉及的频谱反演、分段画图、多支路卷积、读图和框图全响应。第 5–8 章再检查 ROC、逆变换、稳定性和状态方程。目录可按关键词定位。</p></details>'+
  '<section id="localData"><h3>本机记录</h3><p>进度与手写保存在当前浏览器。换设备或清理浏览器前请导出，恢复会覆盖当前记录。</p><div class="row"><button onclick="backup()">导出备份</button><button onclick="$(\'file\').click()">恢复备份</button></div></section>'
 }
 function toggleCheck(d,k){state.checks??={};state.checks[d+'-'+k]=!moreWork(d,k);save();home(d);jump('extra'+k)}
 function remember(){
  if(lookupMode||view!=='U'+unitID()||!$('exU'))return
- let i=unitID(),pos=['testU','exU','methodU'].find(k=>$(k)&&$(k).getBoundingClientRect().top<innerHeight*.48)||'top'
+ let i=unitID(),pos=['testU','exU','methodU'].find(k=>$(k)&&$(k).getBoundingClientRect().top<112)||'top'
+ if(pos==='top')pos=depthSpot()||'top'
  if($('original')?.open&&$('original').getBoundingClientRect().bottom>100&&$('original').getBoundingClientRect().top<innerHeight*.55)pos='p'+$('original').dataset.p
  state.spots??={};if(state.spots[i]!==pos){state.spots[i]=pos;save()}
 }
@@ -87,7 +88,7 @@ function sidebarGo(v){
  if(v==='exam')return mock()
  originalGo(v)
  topbar(v==='bank'?2:v==='err'?3:0)
- if(v==='bank')main.querySelector('h1').insertAdjacentHTML('afterend','<p class="guide">156 道单元随堂题与学习台同步，另 78 道专题加练按需选做。</p><button onclick="mock()">独立限时模拟卷 →</button>')
+ if(v==='bank')main.querySelector('h1').insertAdjacentHTML('afterend','<p class="guide">156 道随堂题与主线同步，另有 78 道变式自检和 78 道专题加练，可按需选做。</p><button onclick="mock()">独立限时模拟卷 →</button>')
  if(typeof v==='number'){
  let old=$('complete')?.parentElement
  if(old)old.remove();main.querySelector('.crumb')?.remove()
