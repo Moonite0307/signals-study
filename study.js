@@ -42,70 +42,60 @@ const originalGo=go,oldCard=card,oldTask=task,oldPlan=plan,oldNav=nav
 const ranges=routes.map(d=>d.flatMap(([m,a,b])=>typeof a==='number'?all.filter(i=>a<=i&&i<=b):[]))
 const sprintOrder=ranges.flat()
 const formatSteps=t=>'<ol>'+t.split('→').map(v=>'<li>'+rich(v)+'</li>').join('')+'</ol>'
-const routeBtn=(i,label,cl='')=>'<button class="'+cl+'" onclick="readUnit('+i+')">'+label+'</button>'
-const uBtn=i=>routeBtn(i,'<small>'+(state.ok['U'+i]?'✓':heading(i+1))+'</small>'+units[i][6],view==='U'+i?'on':'')
-const strip=(i)=>'<div class="row modes"><button onclick="catalog()">全部目录</button><button onclick="go(\'plan\')">五天冲刺</button><button onclick="go('+units[i][5]+')">关联专题 ↗</button></div>'
-function navBook(){
- const i=unitID(),n=all.filter(k=>state.ok['U'+k]).length
- $('err').textContent='错题 '+Object.values(state.status).filter(x=>x===-1).length
- side.innerHTML='<div class="row spread"><b style="margin:0">信号与系统 A</b><small>'+n+' / 78</small></div><progress max="78" value="'+n+'"></progress><button class="sindex" onclick="catalog()">全部目录 · 查 612 页</button>'+
- (state.fast?ranges.map((r,j)=>[('DAY 0'+(j+1)+'　'+names[j]),r]):chapters.map((s,j)=>['第 '+(j+1)+' 章　'+s,all.filter(k=>chap(k)===j)])).map(([t,l])=>'<details '+(l.includes(i)?'open':'')+'><summary>'+t+'</summary>'+l.map(uBtn).join('')+'</details>').join('')+
- '<details><summary>26 个配套专题与旧笔记</summary>'+D.map((r,k)=>'<button onclick="go('+k+')">'+(state.ok[k]?'✓ ':heading(k+1)+'　')+r[2]+'</button>').join('')+'</details><button onclick="go(\'plan\');jump(\'localData\')">备份与恢复</button>'
-}
-nav=navBook
+const routeBtn=(i,label,cl='')=>'<button class="'+cl+'" onclick="browse('+i+')">'+label+'</button>'
 function activate(v,n){
  view=v;side.classList.remove('open');nav()
  document.querySelectorAll('header button:not(#menu)').forEach((b,i)=>b.classList.toggle('active',i===n))
  window.scrollTo(0,0);let current=side.querySelector('.on');if(current)side.scrollTop=current.offsetTop-190
 }
 function catalog(){
- state.fast=false;save();activate('index',0)
- main.innerHTML='<div class="cover">'+wave(5)+'<div class="over">完整学习　/　08 章 · 612 页</div><h1>按课件顺序学</h1><div>第一次学，从第 01 单元开始。需要回查时，输入课件中的术语或选择页码。</div><div class="row">'+routeBtn(unitID(),'继续第 '+heading(unitID()+1)+' 单元 →','go')+'<button onclick="go(\'plan\')">切换五天冲刺</button></div></div>'+
+ pause();activate('index',1)
+ main.innerHTML='<div class="cover">'+wave(5)+'<div class="over">课件目录　/　8 章 · 612 页</div><h1>按章查讲义和原图</h1><div>查阅不改变五天路线的续学位置。随堂题与学习台共用一份记录。</div><div class="row"><button class="go" onclick="home()">回学习台 →</button></div></div>'+
  '<section><input type="search" id="findU" placeholder="搜索知识点、题目、课件页标题" oninput="findUnits()"><div class="row lookup"><select aria-label="选择课件" id="deck" onchange="setLimit()">'+titles.map((t,k)=>'<option value="'+k+'">'+t+'</option>').join('')+'</select><input aria-label="原页码" type="number" min="1" value="1" id="pn"><button onclick="locatePage()">按页查讲解</button></div><small id="pnMax"></small></section><div id="found"></div>'
+ main.insertAdjacentHTML('beforeend','<details class="info"><summary>选做加练与原有笔记 · 26 个专题</summary>'+D.map((r,k)=>'<button class="jump" onclick="showExtra('+k+')">'+heading(k+1)+'　'+r[2]+'</button>').join('')+'</details>')
  setLimit();findUnits()
 }
 function setLimit(){$('pn').max=cue[$('deck').value].length;$('pnMax').textContent='本课件共 '+$('pn').max+' 页 · 第四章分四份，各自从第 1 页计数。'}
-function locatePage(){let f=+$('deck').value,p=+$('pn').value;if(!Number.isInteger(p)||p<1||p>cue[f].length)return toast('请填写课件范围内的整数页码');readUnit(all.find(i=>units[i][0]===f&&units[i][1]<=p&&units[i][2]>=p),p)}
+function locatePage(){let f=+$('deck').value,p=+$('pn').value;if(!Number.isInteger(p)||p<1||p>cue[f].length)return toast('请填写课件范围内的整数页码');browse(all.find(i=>units[i][0]===f&&units[i][1]<=p&&units[i][2]>=p),p)}
 function findUnits(){
  let q=$('findU').value.trim().toLowerCase()
  $('found').innerHTML=chapters.map((name,j)=>{
  let matches=all.filter(i=>{let [f,a,b]=units[i];return chap(i)===j&&(units[i].slice(3).join('')+cue[f].slice(a-1,b).join('')).toLowerCase().includes(q)})
- return matches.length?'<section><span class="over">CHAPTER　'+heading(j+1)+'</span><h2>'+name+'</h2>'+matches.map(i=>{let [f,a,b,s,r,x,t]=units[i];return routeBtn(i,'<small>'+s+'</small><span>'+(state.ok['U'+i]?'✓ ':'')+t+'</span><small>P.'+a+'–'+b+' · '+rank[r]+'</small>','indexRow')}).join('')+'</section>':''
+ return matches.length?'<section><span class="over">CHAPTER　'+heading(j+1)+'</span><h2>'+name+'</h2>'+matches.map(i=>{let [f,a,b,s,r,x,t]=units[i];return routeBtn(i,'<small>'+s+'</small><span>'+(passed(i)?'✓ ':'')+t+'</span><small>P.'+a+'–'+b+' · '+rank[r]+'</small>','indexRow')}).join('')+'</section>':''
  }).join('')||'<section>没有匹配项，试试缩短关键词。</section>'
 }
-function sprint(){
- state.fast=true;save()
- let rest=oldPlan();rest=rest.slice(rest.indexOf('<section><h2>如何用')).replace('<section><h2>本机数据','<section id="localData"><h2>本机数据')
- return '<div class="cover">'+wave(4)+'<div class="over">五天冲刺　/　40 HOURS</div><h1>每天 8 小时，先学会做题</h1><div>用同一套讲义，改按解题需要安排顺序。练习时间已算在每个时段里。</div><div class="row">'+routeBtn(sprintOrder.find(i=>!state.ok['U'+i])??0,'从未学处开始 →','go')+'<button onclick="catalog()">完整学习</button></div></div><section>每段先读例题，再遮住答案写第一题。核心单元两题都做；时间紧时，标为基础了解的单元先读结论。答错先记下第一处错误。优先级是复习建议，不代表本次考试分值。</section>'+
- routes.map((d,j)=>'<section><span class="over">DAY 0'+(j+1)+'　/　480 分钟</span><h2>'+names[j]+'</h2>'+d.map(([m,a,b,t])=>typeof a==='number'?'<details class="block" '+(j===day(unitID())?'open':'')+'><summary>'+m+' 分钟　'+t+'</summary>'+all.filter(i=>i>=a&&i<=b).map(i=>routeBtn(i,'<small>'+heading(i+1)+'</small><span>'+units[i][6]+'</span><small>'+(state.ok['U'+i]?'✓ 已学':rank[units[i][4]])+'</small>','indexRow')).join('')+'</details>':'<p>'+m+' 分钟　'+a+(b!==undefined?'<button onclick="go(\''+b+'\'.match(/^\\d+$/)?Number(\''+b+'\'):\''+b+'\')">进入 →</button>':'')+'</p>').join('')+'</section>').join('')+rest
-}
-plan=sprint
 function teacher(i,p){
  let [f,a,b]=units[i],d=$('original');p=Math.max(a,Math.min(b,p))
  d.dataset.p=p;d.querySelector('summary small').textContent='P.'+p+' · '+cue[f][p-1]
  $('slidesHere').innerHTML='<div class="row spread"><button '+(p===a?'disabled':'')+' onclick="teacher('+i+','+(p-1)+')">←</button><select aria-label="课件原页" onchange="teacher('+i+',+this.value)">'+cue[f].slice(a-1,b).map((s,k)=>'<option value="'+(a+k)+'" '+(a+k===p?'selected':'')+'>P.'+(a+k)+'　'+s+'</option>').join('')+'</select><button '+(p===b?'disabled':'')+' onclick="teacher('+i+','+(p+1)+')">→</button></div><div class="shot"><img src="slides/'+f+'-'+p+'.webp" alt="'+pageName(f+'-'+p)+'" onclick="this.parentElement.classList.toggle(\'zoom\')"></div><div class="row spread"><small>点图放大 · 拖动查看 · 再点还原</small><button onclick="$(\'original\').open=false">收起 ↑</button></div>'
 }
 function showOriginal(p){let el=$('original');el.open=true;teacher(unitID(),p||+el.dataset.p);jump('original')}
-function finishUnit(){let key='U'+unitID();state.ok[key]=!state.ok[key];save();nav();$('doneU').textContent=state.ok[key]?'✓ 已学完':'标记学完'}
-function readUnit(i,p){
+function readUnit(i,p,resume=false){
  if(!units[i])return catalog()
- state.unit=i;save();activate('U'+i,state.fast?1:0)
- let [f,a,b,s,r,x,title,intro,theory,method,example]=units[i],order=state.fast?sprintOrder:all,pos=order.indexOf(i),ex=example.split('→'),q=ex.shift(),prev=order[pos-1],next=order[pos+1]
- main.innerHTML='<div class="row spread crumb"><span>'+(state.fast?'冲刺 · 第 '+(day(i)+1)+' 天':'完整学习 · 第 '+(chap(i)+1)+' 章')+'　/　'+s+'</span>'+strip(i)+'</div><div class="cover">'+wave(i)+'<div class="over">UNIT　'+heading(i+1)+'　 /　78　 ·　'+rank[r]+'</div><h1>'+title+'</h1><div>'+titles[f]+'　P.'+a+'–'+b+'</div><div class="row"><button class="go" onclick="showOriginal()">看老师原页 ↓</button><button onclick="jump(\'exU\')">分步例题</button><button onclick="jump(\'testU\')">做练习</button><button onclick="unitPad()">✎ 随讲写画</button></div></div>'+
- '<section class="story"><div class="over">01　 /　从头理解</div><h2>'+title+'</h2><p>'+rich(intro)+'</p><details class="remedy"><summary>数学补习 · 展开看基础步骤</summary>'+mathHelp(i)+'</details><p>'+rich(theory)+'</p>'+extra(i)+'<details class="source" id="original" data-p="'+a+'" ontoggle="if(this.open&&!this.querySelector(\'img\'))teacher('+i+',+this.dataset.p)"><summary>看老师原页 <small>P.'+a+' · '+cue[f][a-1]+'</small></summary><div id="slidesHere"></div></details><div class="pills">'+cue[f].slice(a-1,b).map((s,k)=>'<button onclick="showOriginal('+(k+a)+')">'+(k+a)+' '+s+'</button>').join('')+'</div></section><div id="lab"></div>'+
- '<section><div class="over">02　 /　题型通解</div><h2>拿到题怎么写</h2>'+formatSteps(method)+'</section><section id="exU"><div class="over">03　 /　分步例题</div><div class="task">'+rich(q)+'</div>'+formatSteps(ex.join('→'))+'<button onclick="unitPad()">✎ 遮住答案重做</button></section>'+
- '<section class="quick"><div class="over">配套专题　 /　'+D[x][2]+'</div><p>'+D[x][3]+'</p><button onclick="go('+x+')">打开关联讲解和三级练习 ↗</button></section>'+
- '<h2 id="testU">04　自己试两题</h2>'+card('U'+i+'_0')+card('U'+i+'_1')+
- '<div class="row spread">'+(prev!==undefined?routeBtn(prev,'上一节'):'')+'<button id="doneU" onclick="finishUnit()">'+(state.ok['U'+i]?'✓ 已学完':'标记学完')+'</button>'+(next!==undefined?routeBtn(next,day(i)!==day(next)&&state.fast?'进入第 '+(day(next)+1)+' 天 →':'下一节 →','go'):'<button class="go" onclick="go(\'exam\')">闭卷自测 →</button>')+'</div>'
+ state.unit=i
+ if(!lookupMode){state.visits??={};state.visits[i]=true;state.resume=i}
+ save();activate('U'+i,lookupMode?1:0)
+ let [f,a,b,s,r,x,title,intro,theory,method,example]=units[i],order=lookupMode?all:sprintOrder,pos=order.indexOf(i),ex=example.split('→'),q=ex.shift(),prev=order[pos-1],next=order[pos+1]
+ main.innerHTML='<div class="row spread crumb"><span>'+(lookupMode?'按章查阅 · 第 '+(chap(i)+1)+' 章':'学习路线 · 第 '+(day(i)+1)+' 天')+'　/　'+s+'</span><button onclick="home()">回学习台</button></div><div class="cover">'+wave(i)+'<div class="over">UNIT　'+heading(i+1)+'　 /　78　 ·　'+rank[r]+'</div><h1>'+title+'</h1><div>'+titles[f]+'　P.'+a+'–'+b+'</div><div class="row"><button class="go" onclick="showOriginal()">看老师原页 ↓</button><button onclick="jump(\'exU\')">分步例题</button><button onclick="jump(\'testU\')">做练习</button><button onclick="unitPad()">✎ 随讲写画</button></div></div>'+
+ '<section class="story"><div class="over">01　 /　从头理解</div><p>'+rich(intro)+'</p><details class="remedy"><summary>数学补习 · 展开看基础步骤</summary>'+mathHelp(i)+'</details><p>'+rich(theory)+'</p>'+extra(i)+diagram(i)+'<details class="source" id="original" data-p="'+a+'" ontoggle="if(this.open&&!this.querySelector(\'img\'))teacher('+i+',+this.dataset.p)"><summary>看老师原页 <small>P.'+a+' · '+cue[f][a-1]+'</small></summary><div id="slidesHere"></div></details><div class="pills">'+cue[f].slice(a-1,b).map((s,k)=>'<button onclick="showOriginal('+(k+a)+')">'+(k+a)+' '+s+'</button>').join('')+'</div></section><div id="lab"></div>'+
+ '<section id="methodU"><div class="over">02　 /　题型通解</div><h2>拿到题怎么写</h2>'+formatSteps(method)+'</section><section id="exU"><div class="over">03　 /　分步例题</div><div class="task">'+rich(q)+'</div>'+formatSteps(ex.join('→'))+'<button onclick="unitPad()">✎ 遮住答案重做</button></section>'+
+ '<h2 id="testU">04　自己试两题</h2><small>先闭卷做，再对照解析。需要提示的题先加到错题本，重做正确后再点「独立做对」。</small>'+card('U'+i+'_0')+card('U'+i+'_1')+
+ '<section class="endU"><div class="row spread"><strong id="progressU"></strong><button id="doneU" onclick="finishUnit()">标为已读</button></div><div class="row spread"><button onclick="home()">学习台</button>'+(prev!=null?'<button onclick="'+(lookupMode?'browse':'studyUnit')+'('+prev+')">上一节</button>':'')+(lookupMode?'<button onclick="catalog()">查目录</button>':'')+(next!=null&&(lookupMode||day(next)===day(i))?'<button class="go" onclick="'+(lookupMode?'browse':'studyUnit')+'('+next+')">下一节 →</button>':'<button class="go" onclick="jumpDay('+day(i)+')">回看当日任务 →</button>')+'</div></section>'+
+ '<details class="info" id="optional"><summary>需要更多例题？选做加练 · '+D[x][2]+'</summary><p>这里保留原来的专题和草稿。可按需补练，不影响主线完成度。</p><button onclick="showExtra('+x+')">看专题和三级训练</button></details>'
+ updateProgress()
  if([2,4,15,35,40,43,44,64,67].includes(i))lab(x)
+ let spot=resume?state.spots?.[i]:null
  if(p)showOriginal(p)
+ else if(spot&&/^p\d+$/.test(spot))showOriginal(+spot.slice(1))
+ else if(resume&&(phase(i)===3||phase(i)===2))jump('testU')
+ else if(spot&&['exU','methodU','testU'].includes(spot))jump(spot)
 }
 function unitPad(){let i=unitID();openPad('U'+i,units[i][10].split('→')[0])}
 task=id=>id[0]==='U'?units[uNo(id)][11+Number(id.split('_')[1])].split('~'):oldTask(id)
 card=id=>{
  if(id[0]!=='U')return oldCard(id)
  let i=uNo(id),j=+id.split('_')[1],v=state.status[id],[q,a]=task(id)
- return '<section id="q'+id+'"><div class="row spread"><span class="tag">'+levels[j]+' · '+heading(i+1)+'-'+(j+1)+'</span>'+routeBtn(i,units[i][6]+' ↗','jump')+'</div><div class="task">'+rich(q)+'</div><div class="row"><button class="go" onclick="writeQ(\''+id+'\')">✎ 手写解题</button><button class="'+(v===-1?'wrong':'')+'" onclick="mark(\''+id+'\',-1)">'+(v===-1?'已入错题本':'＋ 错题本')+'</button><button onclick="mark(\''+id+'\',1)">'+(v===1?'✓ 已掌握':'我会了')+'</button></div><details><summary>查看分步解析</summary>'+formatSteps(a)+'</details><details '+(state.note[id]||v===-1?'open':'')+'><summary>记下思路或错因</summary><textarea oninput="state.note[\''+id+'\']=this.value;save()">'+esc(state.note[id]||'')+'</textarea></details></section>'
+ return '<section id="q'+id+'"><div class="row spread"><span class="tag">'+levels[j]+' · '+heading(i+1)+'-'+(j+1)+'</span>'+routeBtn(i,units[i][6]+' ↗','jump')+'</div><div class="task">'+rich(q)+'</div><div class="row"><button class="go" onclick="writeQ(\''+id+'\')">✎ 手写解题</button><button class="'+(v===-1?'wrong':'')+'" onclick="mark(\''+id+'\',-1)">'+(v===-1?'已入错题本':'加入错题')+'</button><button onclick="mark(\''+id+'\',1)">'+(v===1?'✓ 已掌握':'独立做对')+'</button></div><details><summary>查看分步解析</summary>'+formatSteps(a)+'</details><details '+(state.note[id]||v===-1?'open':'')+'><summary>记下思路或错因</summary><textarea oninput="state.note[\''+id+'\']=this.value;save()">'+esc(state.note[id]||'')+'</textarea></details></section>'
 }
 const newIds=all.flatMap(i=>['U'+i+'_0','U'+i+'_1'])
 books.push(...newIds,...all.map(i=>'U'+i))
@@ -121,15 +111,9 @@ list=()=>{
  let [i,j]=id.split('_'),fresh=id[0]==='U',k=fresh?uNo(id):+i,d=fresh?day(k)+1:D[k][0]
  return (view!=='err'||state.status[id]===-1)&&(filter<0||filter==j)&&(!dayFilter||dayFilter==d)&&((fresh?units[k][6]:D[k][2]+D[k][3])+task(id).join('')+(state.note[id]||'')).toLowerCase().includes(q)
  })
- $('list').innerHTML='<small>共 '+filtered.length+' 题</small>'+(filtered.length?'':'<section>暂无匹配练习。做题时点「＋ 错题本」即可收录。</section>')
+ $('list').innerHTML='<small>共 '+filtered.length+' 题</small>'+(filtered.length?'':'<section>暂无匹配练习。做题时点「加入错题」即可收录。</section>')
  shown=12;moreQuestions()
 }
-go=v=>{
- if(v==='index')return catalog()
- originalGo(v)
- if(typeof v==='number')main.insertAdjacentHTML('afterbegin','<div class="row returnU">'+routeBtn(unitID(),'← 回到第 '+heading(unitID()+1)+' 单元')+'<button onclick="catalog()">完整目录</button></div>')
-}
-
 function mathHelp(i){
  let u=units[i],m=u[5],extraIds=i<2?[0]:i===2?[1]:i===3?[2,5]:i<6?[3]:i<9?[4,5]:i<15?[4,6]:i<19?[5,3]:i<24?[2,6]:i<31?[1,5,7]:i<46?[1,5,7]:i<56?[4,5,8]:i<63?[2,7,8]:i<72?[6,7]:[9,8]
  return extraIds.map(n=>'<h3>'+basics[n][0]+'</h3>'+steps(basics[n][1])).join('')+extensions.filter(([a,b])=>i>=a&&i<=b).map(([a,b,t,v])=>'<h3>'+t+'</h3>'+formatSteps(v)).join('')
