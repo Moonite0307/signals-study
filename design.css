@@ -10,3 +10,15 @@ details.source{scroll-margin-top:84px}
 .depth h2{line-height:1.52;letter-spacing:-.02em}.depth h3{margin:28px 0 12px;font-size:1.12em;color:#403982}.depth h3:before{content:'';display:inline-block;background:#7367c5;width:4px;height:1em;border-radius:4px;vertical-align:-.12em;margin-right:.6em}.depth .equation{padding:14px 10px;overflow:auto}.depth .equation .katex{font-size:1.16em}.depth,.depth [id]{scroll-margin-top:90px}.depth p{margin:17px 0;line-height:2.08}.checklearn{padding:21px 22px;margin:28px 0 0;background:#f1f8f6;border-radius:15px;border:1px solid #cfe6de}.checklearn .over,.checklearn summary{color:#12654e}.checklearn small{display:block;margin-top:12px}.studyFig{margin:18px 0;padding:15px;border:1px solid #e5e3ee;background:#faf9fe;border-radius:16px}.studyFig svg{display:block;width:100%;margin:auto;max-width:720px}.studyFig figcaption{font-size:15px;line-height:1.8;color:#545676;margin-top:9px}.studyFig label{font-size:15px}.studyFig input{width:100%;margin:0;accent-color:#5145ac;min-height:37px;touch-action:pan-y}.studyFig b{font-variant-numeric:tabular-nums}.depth .katex-display>.katex{max-width:none}.depth .katex-display{margin:0}.studyFig text{font-family:system-ui,sans-serif}
 @media(max-width:680px){.studyFig{padding:7px;margin:12px -5px}.studyFig figcaption{font-size:14px}.depth .equation .katex{font-size:1.02em}.depth .equation{margin:14px -5px}.checklearn{padding:16px}.depth p{line-height:1.95}.depth h3{font-size:17px}.depth h2{font-size:21px}}
 .checklearn section{background:transparent;border:0;box-shadow:none;padding:0;margin:12px 0 0}
+.teacherLine{margin:32px 0 18px;padding-top:18px;border-top:2px solid #e4e1f6;scroll-margin-top:88px}
+.teacherLine strong{color:#414080;font-size:20px}
+.teacherLine .pptSet{scroll-margin-top:90px;margin:12px 0;padding:10px 14px;background:#f8f8fc;border:1px solid #e4e4f1;border-radius:14px}
+.pptSet[open]{background:#fcfcff}
+.pptSet summary{min-height:32px;line-height:1.8;font-size:16px;color:#303350}
+.pptSet summary span{font-size:14px;color:#6455ad;margin:0 10px 0 3px;font-variant-numeric:tabular-nums}
+.pptPage{margin:8px 0 15px;scroll-margin-top:87px}
+.pptPage figcaption{font-size:13px;color:#65637e}
+.pptPage .shot{margin:4px 0}
+.pptPage .shot img{height:auto;aspect-ratio:1550/1163;touch-action:manipulation}
+.pptSet .row button{font-size:14px}
+@media(max-width:680px){.teacherLine{margin:22px -9px 12px}.teacherLine .pptSet{padding:9px}.pptPage{margin:9px -7px}.pptPage figcaption{padding-left:7px}.pptSet summary{font-size:15px}}

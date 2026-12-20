@@ -59,7 +59,7 @@ function toggleCheck(d,k){state.checks??={};state.checks[d+'-'+k]=!moreWork(d,k)
 function remember(){
  if(lookupMode||view!=='U'+unitID()||!$('exU'))return
  let i=unitID(),pos=['testU','exU','methodU'].find(k=>$(k)&&$(k).getBoundingClientRect().top<112)||'top'
- if(pos==='top')pos=depthSpot()||'top'
+ if(pos==='top')pos=depthSpot()||atTeacherPage()
  if($('original')?.open&&$('original').getBoundingClientRect().bottom>100&&$('original').getBoundingClientRect().top<innerHeight*.55)pos='p'+$('original').dataset.p
  state.spots??={};if(state.spots[i]!==pos){state.spots[i]=pos;save()}
 }
