@@ -18,3 +18,18 @@ main [data-clip]{background:#ffea91;color:inherit;border-radius:3px;cursor:point
 @media(max-width:370px){header{overflow-x:auto;justify-content:start}}
 
 #markerBar:not([hidden])~#notice,body:has(#markerBar:not([hidden])) #notice{bottom:calc(82px + env(safe-area-inset-bottom));pointer-events:none;width:max-content;max-width:88vw}
+#markerBar #quickNote{background:#efedff;color:#493b9c;margin-right:4px;min-width:72px}
+.marking section{-webkit-user-select:none;user-select:none}
+#clipBox:not(.editing) #noteEdit,#clipBox.editing>:not(#noteEdit){display:none}
+#noteEdit{padding-top:20px}
+#noteName,#noteScope{width:100%;max-width:100%;color:inherit}
+#noteName{border:none;border-bottom:1px solid #dedcea;background:transparent;font-size:21px;font-weight:650;padding:10px 2px}
+#noteBody{min-height:clamp(135px,33dvh,400px);resize:vertical;line-height:1.9;padding:14px;background:white}
+#noteRef{max-height:22dvh;overflow:auto}
+#noteRef:empty{display:none}
+#clipFeed .noteText{white-space:pre-wrap;margin-bottom:12px;line-height:1.9}
+#clipFeed .noteLink{text-align:left;width:100%;background:#f2f0ff;color:#473e8b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:8px}
+#clipFeed .row{gap:16px}
+#addNote{margin-left:auto}
+#markerBar{max-width:98vw}
+@media(max-width:480px){#clipBox button{font-size:14px;padding:5px 8px}#clipFeed .row{gap:8px}#clipFeed section{padding:12px}#clipBox .clipTop .row{gap:4px}#markerBar button{padding:4px 8px;min-width:65px}}
